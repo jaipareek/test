@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GitMastery - An interactive, animated visual learning platform for students to master Git commands and branching strategies.">
+  <title>GitMastery - Interactive Git Learning Guide</title>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">G</div>
+      <span class="logo-text">GitMastery<span class="logo-tag">Interactive</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#playground" class="nav-link active" id="nav-visualizer">Visualizer</a>
+      <a href="#cheatsheet" class="nav-link" id="nav-cheatsheet">Commands</a>
+      <a href="#quiz" class="nav-link" id="nav-quiz">Quiz Challenge</a>
+    </nav>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Left Column: Search & Command Cards Cheat Sheet -->
+    <section class="panel sidebar-panel" id="command-cheatsheet-section">
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="command-search" class="search-input" placeholder="Search git commands (e.g., commit, merge)...">
+      </div>
+      
+      <!-- Category Selection Tabs -->
+      <div class="tabs-container" id="category-tabs">
+        <button class="category-tab active" data-category="all">
+          <span>All Commands</span>
+          <span class="tab-badge" id="badge-all">0</span>
+        </button>
+        <button class="category-tab" data-category="setup">
+          <span>1. Setup & Init</span>
+          <span class="tab-badge" id="badge-setup">0</span>
+        </button>
+        <button class="category-tab" data-category="basic">
+          <span>2. Basic Workflow</span>
+          <span class="tab-badge" id="badge-basic">0</span>
+        </button>
+        <button class="category-tab" data-category="branching">
+          <span>3. Branching & Merging</span>
+          <span class="tab-badge" id="badge-branching">0</span>
+        </button>
+        <button class="category-tab" data-category="sharing">
+          <span>4. Sharing & Syncing</span>
+          <span class="tab-badge" id="badge-sharing">0</span>
+        </button>
+        <button class="category-tab" data-category="undoing">
+          <span>5. Undoing Changes</span>
+          <span class="tab-badge" id="badge-undoing">0</span>
+        </button>
+      </div>
+      
+      <!-- Command Cards Scroll Area -->
+      <div class="cards-scroll-area" id="command-cards-container">
+        <!-- Javascript dynamically inserts cards here -->
+        <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          <p>Loading commands list...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Visualizer, Terminal Console, and Quiz Widget -->
+    <div class="right-panel-container">
+      
+      <!-- 1. Interactive Visualizer Panel -->
+      <section class="panel visualizer-panel" id="playground">
+        <div class="visualizer-header">
+          <h2 class="visualizer-title">
+            <i data-lucide="git-branch" style="color: var(--accent-cyan);"></i>
+            Repository Visualizer
+          </h2>
+          <div class="display-flex-gap" style="display: flex; gap: 0.75rem; align-items: center;">
+            <div class="branch-indicator" id="current-branch-indicator">
+              <span class="dot"></span>
+              <span>branch: <strong id="active-branch-name">main</strong></span>
+            </div>
+            <button class="btn-small" id="reset-repo-btn" title="Reset Repository State">
+              <i data-lucide="refresh-cw"></i> Reset
+            </button>
+          </div>
+        </div>
+        
+        <!-- Graph and Columns Area -->
+        <div class="playground-area" id="visualizer-playground">
+          
+          <!-- Workspace (Working Dir) -->
+          <div class="visual-column" id="col-workspace">
+            <div class="column-header">
+              <i data-lucide="monitor" size="14"></i> Working Dir
+            </div>
+            <div class="column-content" id="workspace-files">
+              <!-- Dynamically populated files -->
+            </div>
+          </div>
+          
+          <!-- Staging Area -->
+          <div class="visual-column" id="col-staging">
+            <div class="column-header">
+              <i data-lucide="file-plus" size="14"></i> Staging Area
+            </div>
+            <div class="column-content" id="staging-files">
+              <!-- Dynamically populated staged files -->
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: auto;" id="staging-empty-msg">
+                Index Empty
+              </div>
+            </div>
+          </div>
+          
+          <!-- Local Repository (Commit Tree Graph) -->
+          <div class="visual-column" id="col-local" style="flex-grow: 2;">
+            <div class="column-header">
+              <i data-lucide="database" size="14"></i> Local Repo (Commits)
+            </div>
+            <div class="column-content graph-container" id="local-commits-graph">
+              <div class="branch-lanes" id="lanes-wrapper">
+                <!-- Dynamically updated branch lanes -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Remote Repository -->
+          <div class="visual-column" id="col-remote">
+            <div class="column-header">
+              <i data-lucide="globe" size="14"></i> Remote (GitHub)
+            </div>
+            <div class="column-content" id="remote-commits">
+              <!-- Dynamically populated remote repository indicator -->
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: auto;" id="remote-empty-msg">
+                No pushes yet
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- 2. Terminal Panel -->
+      <section class="panel terminal-panel">
+        <div class="terminal-header">
+          <span class="terminal-tab-title">
+            <i data-lucide="terminal" size="16"></i> bash - git-tutorial-playground
+          </span>
+          <div class="terminal-controls">
+            <span class="control-dot red"></span>
+            <span class="control-dot yellow"></span>
+            <span class="control-dot green"></span>
+          </div>
+        </div>
+        
+        <!-- Terminal Body -->
+        <div class="terminal-body" id="terminal-screen">
+          <div class="terminal-output" id="terminal-output-container">
+            <div class="output-line system">Welcome to the GitMastery Terminal Sandbox!</div>
+            <div class="output-line system">Type commands below or click "Visualise" next to any command in the sidebar.</div>
+            <div class="output-line system">Try: 'git status', 'git add index.html', or 'git commit -m "Initial commit"'</div>
+          </div>
+          <div class="terminal-input-container">
+            <span class="terminal-input-prefix">student@gitmastery:~$</span>
+            <input type="text" id="terminal-textbox" class="terminal-input" placeholder="Type git command here..." autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        
+        <!-- Quick Command Actions -->
+        <div class="terminal-quick-actions">
+          <button class="action-btn" data-cmd="git status">git status</button>
+          <button class="action-btn" data-cmd="git add .">git add .</button>
+          <button class="action-btn" data-cmd="git commit -m 'feat: add home page'">git commit -m '...'</button>
+          <button class="action-btn" data-cmd="git branch feature-login">git branch feature-login</button>
+          <button class="action-btn" data-cmd="git checkout feature-login">git checkout feature-login</button>
+          <button class="action-btn" data-cmd="git merge feature-login">git merge ...</button>
+          <button class="action-btn" data-cmd="git push origin main">git push</button>
+        </div>
+      </section>
+
+      <!-- 3. Quiz Panel -->
+      <section class="panel quiz-panel" id="quiz">
+        <div class="quiz-header">
+          <h2 class="quiz-title">
+            <i data-lucide="award" style="color: var(--accent-purple);"></i>
+            Git Knowledge Check
+          </h2>
+          <span class="quiz-progress" id="quiz-progress-text">Question 1 of 5</span>
+        </div>
+        
+        <!-- Quiz Widget Body -->
+        <div class="quiz-container" id="quiz-widget-container">
+          <!-- Dynamically generated quiz questions -->
+        </div>
+      </section>
+      
+    </div>
+  </main>
+
+  <!-- Toast Notification Pop-up -->
+  <div class="toast-notification" id="toast-notify">
+    <i data-lucide="check-circle" style="color: var(--accent-cyan); width: 16px; height: 16px;"></i>
+    <span id="toast-message">Command copied to clipboard!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 GitMastery Educational Platform. Designed for students starting their Git journey.</p>
+    <div class="footer-links">
+      <a href="#" class="footer-link" id="reset-tutorial">Restart Guide</a>
+      <span style="color: var(--glass-border);">|</span>
+      <a href="https://git-scm.com/docs" target="_blank" rel="noopener noreferrer" class="footer-link">Official Git Docs</a>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
